@@ -1,0 +1,1 @@
+TODO: Explain plugins, how they're discovered (C# Reflection and class+attribute search), how to develop them (SDK)
