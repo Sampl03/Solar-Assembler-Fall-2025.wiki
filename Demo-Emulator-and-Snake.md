@@ -1,0 +1,1 @@
+TODO: Go over the emulator and Snake. Give an explainer on the file format the emulator expects, etc.
