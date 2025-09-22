@@ -1,0 +1,1 @@
+TODO: Describe the architecture of the assembler core. This should not only describe the project structure, but also provide an overview into the way the data structures come together to represent code
