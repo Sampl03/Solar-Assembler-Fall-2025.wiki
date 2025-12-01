@@ -4,6 +4,43 @@ This page gives an overview of the core data structure as well as the project st
 
 ## Code Representation and Data Structure
 
+### Entity System
+*Main page: [The Entity System](/The-Entity-System)
+
+Above all, every class meant to be manipulated in the data model must participate in the entity system as a `ModelEntity`.
+
+### The Input-Model-Output Pipeline
+
+Fundamentally, a single session will have a singular input source and a singular output destination.
+
+---
+
+The input source is read as a stream of bytes by an `InputReader`, which must construct a valid data model.
+
+The output destination is written as a stream of bytes by an `OutputFormatter`, which must convert the data model into the desired format.
+
+Behaviour specific to an assembly dialect must be handled by implementations of the `AssemblyParser` class.
+
+Expression parsing must be handled by implementations of the `ExpressionParser` class.
+
+---
+
+All top-level components must agree on compatibility for a session to be valid. The `AssemblyParser` dictates its own architecture via an `ArchitectureSpecs` record. `InputFormatter` and `OutputFormatter` must then both accept this architecture.
+
+If all components are compatible, then the `OutputFormatter` will provide a `Program` instance for the `InputReader` to add to. The `AssemblyParser` will provide `Chunk` class implementations as well as byte-patching utilities. `InputReader` must be able to parse expressions where supported by calling into an `ExpressionParser`.
+
+### The `Program`
+
+A `Program` represents the `Context` to which at least the following four `EntityManager` instances belong:
+| Manager | Description |
+|---|---|
+| `CodeEntities` | Contains the `Section`, `Fragment` and `Chunk` instances which represent the code of a program in the model |
+| `Meta` | Contains data model only function and variable hooks for run-time accessibility |
+| `Symbols` | Contains entities that represent Symbols |
+| `Expressions` | Contains expressions used within the program |
+
+It is created by the `OutputFormatter`
+
 ```
 Program
 |-- Plugin Data
