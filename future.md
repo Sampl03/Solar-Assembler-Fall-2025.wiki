@@ -2,6 +2,17 @@
 
 ---
 
+## Expression Symbols
+
+Currently, a Symbol's value cannot be set to an expression. This would be useful in at least one scenario:
+```
+  my_str:
+    $byte "Hello, world!", 0
+    $set str_len = $ - my_str   ; Calculate the length of the string
+```
+
+This is an oversight and should be fixed.
+
 ## Parsing
 
 There is currently no text parsing functionality in the framework. This is a feature that would be used across input readers, assembly parsers and expression parsers, so it may be a good idea to build some helper methods into the framework.
