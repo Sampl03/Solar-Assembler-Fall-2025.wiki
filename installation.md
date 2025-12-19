@@ -1,1 +1,0 @@
-TODO: Explainer on how to install, setup and run the assembler (not including command-line usage details)
