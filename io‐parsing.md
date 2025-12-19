@@ -5,7 +5,7 @@ Three classes have the specific task of parsing a representation of a model enti
 - `IAssemblyParser`
 - `IExpressionParser`
 
-Input readers are described on [this page](/io-reader).
+Input readers are described on [this page](../io‐reader).
 
 Note that there is currently no text parsing functionality in the model.
 
