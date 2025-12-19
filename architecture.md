@@ -70,10 +70,100 @@ It holds the following fields:
 
 ## Symbols and Expressions
 
+The expression system brings dynamic calculations to the framework, while symbols are named values, either absolute or attached to a code entity.
+
 ### Symbolic Values
+
+Symbols are named numerical values of type `ulong`. They possess a target type and a binding type. (See SymbolEnums.cs)\
+Symbols can also hold arbitrary attributes, which are metadata. It is the task of the formatter to verify whether attributes are valid or not.
+
+Symbols have unique names within their source, but there may be overlap when merging two or more programs.
+
+| Target    | Description |
+|-----------|---|
+| UNDEFINED | The symbol does not yet have an assigned value and may be defined with any of the other 3 types |
+| ABSOLUTE  | The symbol is defined to a constant value |
+| SECTION   | The symbol evaluates to the virtual address of the specified section |
+| LABEL     | The symbol evaluates to the virtual address of a chunk, plus an optional offset |
+
+A symbol may only be defined once
+
+| Binding | Description |
+|---------|---|
+| PLUGIN  | Binding behaviour is determined by the session's formatter |
+| LOCAL   | The symbol is only visible to its source file |
+| GLOBAL  | The symbol is globally visible and must be uniquely defined |
+| WEAK    | The symbol is globally visible but can be overridden by a defined global symbol of the same name |
+
+A symbol's binding type can be changed at will
+
+#### Binding Rules for Global and Weak Symbols
+Global and weak symbols have rules for which definition is kept, and this is made more complex by the existence of external symbols.\
+If a symbol is global or weak, but does not have a definition once its owning program is finalized, it is considered "external".
+
+During merging, if one of the symbols is external and the other is defined, the defined symbols symbol wins regardless of strength.\
+Otherwise, if both are defined or both are external, use the following behaviour
+
+| Existing | Incoming | Behaviour      | Description |
+|----------|----------|----------------|---|
+| Weak     | Weak     | Use incoming   | A weak symbol cannot override an existing symbol, even if it is also weak |
+| Weak     | Global   | Keep existing  | A global symbol always wins over a weak symbol |
+| Global   | Weak     | Use incoming   | Same as above |
+| Global   | Global   | Check Equality | Two global symbols can merge only if they are equal, and the attributes of the incoming symbol are lost |
 
 ### Expressions
 
+Expressions return results of a specified type, and must indicate whether their calculated value is constant or not.
+
+They also possess a `Simplify` method which should simplify its sub-expressions and attempt to replace itself with a literal (constant) expression if possible.
+
+`ExpressionBase` is the non-generic base class, while `Expression<T>` is the generic class with return type `T : IEquatable<T>`.
+
+The `Evaluate` method of `Expression<T>` returns a `ExpressionResult<T>` struct which behaves similarly to `Nullable<T>`, indicating whether a value is available or not.
+
 ### Built-ins
 
+The framework provides a few built-in expression types which mainly aim at the usage of symbols and at arithmetic.
+
+#### `LiteralExpr<T> : Expression<T>`
+
+A constant expression which stores a value of type `T`.
+All literals of the same type and value will share a unique `LiteralExpr<T>` object to avoid cluttering the expression entity manager.
+
+#### `SymbolRefExpr : Expression<ulong>`
+
+An expression which returns the value of a symbol. It is only constant if the symbol has target type `ABSOLUTE`
+
+#### `UnaryExpr<TR,T1>, BinaryExpr<TR,T1,T2>, TernaryExpr<TR,T1,T2,T3> : Expression<TR>`
+
+Expressions which apply a unary, binary or ternary operator to one (T1), two (T2) or three (T3) operands and return a result (TR).\
+Any corresponding `Func` object can be assigned to do the computation, but default operators for working with symbols are defined in `SymbolMath.cs`
+
+#### `ArrayExpr<T> : Expression<ImmutableArray<T>>`
+
+An expression which returns a list of objects of its specified type.
+
+This expression can accept the following types of values:
+
+| Type             | Description |
+|------------------|---|
+| `T`              | A singular, constant value `T` |
+| `IEnumerable<T>` | A constant subarray of constant values `T` |
+| `Expression<T>`  | A singular, calculated expression with return type `T` |
+| `ArrayExpr<T>`   | A calculated subarray of values `T` |
+
+and they will all behave as if they were flattened into one array.
+
+For example, the `ArrayExpr<char>` defined as `"Hello,", GetNewline, "World!", 0` will have the following four elements:
+1. `IEnumerable<char>` = "Hello,"
+2. `ArrayExpr<char>` = GetNewline() = { '\r', '\n' }
+3. `IEnumerable<char>` = "World!"
+4. `char` = '\0'
+
+and evaluate to `{ 'H', 'e', 'l', 'l', 'o', ',', '\r', '\n', 'W', 'o', 'r', 'l', 'd', '!', '\0' }`
+
 ## Meta-Entities and Reflection
+
+Meta-entities are an unimplemented entity class which was meant to expose session context metadata (variables, functions and struct types) as accessible entities. They would enable a sort of reflection system that plugins (especially input readers) could use to be more dynamic.
+
+Due to their complexity, they are left off as an improvement for the [future](./future#runtime-reflection-and-meta-entities)
