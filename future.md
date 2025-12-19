@@ -13,6 +13,10 @@ Currently, a Symbol's value cannot be set to an expression. This would be useful
 
 This is an oversight and should be fixed.
 
+## Unit Tests
+
+Poor time and scope management made it unfeasible to write consistent unit tests at the end of the project. Care should be put into writing these sooner rather than later.
+
 ## Parsing
 
 There is currently no text parsing functionality in the framework. This is a feature that would be used across input readers, assembly parsers and expression parsers, so it may be a good idea to build some helper methods into the framework.
