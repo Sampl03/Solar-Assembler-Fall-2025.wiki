@@ -1,1 +1,0 @@
-TODO: Describe the data model at a broad level
