@@ -1,3 +1,11 @@
 # The Entity System
 
-TODO: Describe the entity system
+## Classes
+
+### `EntityManager`
+
+### `ModelEntity`
+
+### `EntityHandle`
+
+## Behaviours
