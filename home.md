@@ -55,7 +55,7 @@ This section contains information about the framework itself; how code is repres
 
 To be more flexible, the framework represents entities and their references as managed objects; nodes and edges in a directed graph.
 
-This is implemented by the entity system, which regroups three classes and three behaviours.
+This is implemented by the entity system, which regroups three classes, one interface and three behaviours.
 
 ---
 
