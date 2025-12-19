@@ -17,11 +17,56 @@ The principal model builder is usually an [`IInputReader`](./io‐reader) instan
 
 Each reader is given its own program to populate. All programs in a session must be compatible as they share the same formatter. Compatible programs must merge into a final program for the formatter to output.
 
+---
+
 ## Representation of Code
+
+Code entities represent code. They have a size, an offset (from its parent container), and a virtual address (wanted or expected location in memory)\
+Code entities also have two methods:
+- `EmitBytes` returns the byte-representation of the code entity
+- `EmitPatches` returns the chunk-specific `BinaryPatch` values that indicate how to patch the binary representation of the chunk if symbols it references change.
+
+These are contained with the `CodeEntities` entity manager of a `Program` instance, and form a 3-level hierarchy:
+1. Sections
+2. Fragments
+3. Chunks
 
 ### Chunks
 
+These represent individual instructions or binary data. They can be the target of label-type symbols.
+
+Their byte representation and binary patches are implementation-specific, as different assembly dialects will have different patching methods.
+
+#### BinaryChunk
+
+A built-in type of chunk which stores and returns a precalculated array of bytes and another of patches.
+
+These are meant for two scenarios:
+- Representing static binary data, such as space allocated for variables
+- Representing dynamic, patchable data, such as already assembled code that was not disassembled but still requires patching (e.g. library code)
+
 ### Sections and Fragments
+
+Fragments contain chunks, representing a single contiguous list of them. It is unmodifiable.
+
+Sections, on the other hand, can be subclassed. They contain fragments, allowing a single section to be re-entered multiple times in a file.\
+They also possess a `SectionFlags` instance which can slightly modify behaviour without requiring a full subclass implementation.
+
+The `EmitBytes` method of both of these return the concatenated results of the `EmitBytes` methods of its child items, and their `EmitPatches` similarly concatenate and offsets its child items's binary patches.
+
+### Binary Patches
+
+A `BinaryPatch`, also known as a relocation, is a simple structure which stores information needed to patch the binary representation of a symbol.\
+Patching behaviour is dialect-specific, and as such a binary patch carries an ID that its originating [`IAssemblyParser`](./io‐parsing#assembly-parsers) can understand.
+
+It holds the following fields:
+| Field       | Description                                           |
+|-------------|-------------------------------------------------------|
+| PatchTypeID | A string identifying the type of patch                |
+| CellOffset  | An offset into the byte stream to apply the patch to  |
+| ValueExpr   | An expression whose values shall be used for patching |
+
+---
 
 ## Symbols and Expressions
 
